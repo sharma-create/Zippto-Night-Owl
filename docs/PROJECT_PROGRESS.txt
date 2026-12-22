@@ -1,0 +1,243 @@
+ZIPPTO NIGHT OWL - PROJECT PROGRESS LOG
+=======================================
+
+Repository: https://github.com/sharma-create/Zippto-Night-Owl
+Project: Zippto Night Owl Analytics
+Log started: 22 December 2026
+
+PURPOSE
+-------
+Track genuine project work, analysis decisions, validation results, and
+remaining competition deliverables. Figures marked INITIAL or PROVISIONAL
+must not be treated as final submission answers until their definitions
+and calculations have been independently checked.
+
+DATASET AND BUSINESS CONTEXT
+----------------------------
+- Raw orders: 340,249 rows
+- Customers: 42,000
+- Experiment assignments: 42,000
+- Stores: 28
+- Riders: 240
+- Dataset period observed: 3 August 2026 to 22 November 2026
+- Night Owl launch: 28 September 2026, 00:00 IST
+- Night definition: order placed from 00:00 through 03:59:59 IST
+- Since launch: order placed on or after 28 September 2026, 00:00 IST
+
+PROJECT SETUP
+-------------
+Completed:
+- Created local project structure.
+- Initialized Git repository and connected GitHub remote.
+- Created Python virtual environment.
+- Installed analysis and dashboard dependencies.
+- Added initial project files and README.
+
+DATA PROFILING AND QUALITY AUDIT
+--------------------------------
+Completed:
+- Profiled the raw orders, customers, stores, riders, experiment assignments,
+  and cost reference files.
+- Identified inconsistent city spellings and normalized them to canonical
+  city names.
+- Identified mixed timestamp conventions: app timestamps without an explicit
+  timezone and legacy POS timestamps marked UTC.
+- Validated the timestamp interpretation against matching duplicate
+  transactions; app-naive timestamps were treated as IST and legacy UTC
+  timestamps converted to IST.
+- Identified duplicate order IDs and exact duplicate rows.
+- Identified test records and refund rows.
+
+Audit findings:
+- Raw order rows: 340,249
+- Duplicate order IDs: 3,702 IDs, with two rows per repeated ID
+- Duplicate rows removed by the cleaning pipeline: 3,702
+- Exact duplicate extra rows identified in the audit: 1,133
+  (these are a subset of duplicate rows, not an additional count)
+- Raw UTC-marked timestamp rows: 102,224
+- Raw test rows initially identified: 917
+- Test rows removed by the cleaning pipeline after duplicate removal: 900
+
+CLEANING OUTPUT
+---------------
+Cleaning pipeline output:
+- Raw rows: 340,249
+- Duplicate rows removed: 3,702
+- Test orders removed after duplicate removal: 900
+- Remaining transaction rows: 335,647
+- Delivered orders: 316,981
+- Refund rows: 10,005
+- Cancelled orders: 8,661
+- UTC rows converted: 102,224
+
+Processed files and row counts:
+- cleaned_transactions.csv: 335,647
+- delivered_orders.csv: 316,981
+- refunds.csv: 10,005
+- customers.csv: 42,000
+- experiment_assignment.csv: 42,000
+- stores.csv: 28
+- riders.csv: 240
+
+Cleaned-data validation:
+- Duplicate delivered order IDs: 0
+- Delivered statuses: DELIVERED only
+- Missing delivered timestamps: 0
+- Refund rows linked to delivered orders: 10,005 of 10,005
+- Canonical delivered-order city counts:
+  Bengaluru: 107,135
+  Mumbai: 97,030
+  Gurugram: 56,772
+  Hyderabad: 56,044
+
+INITIAL BUSINESS KPI ANALYSIS
+-----------------------------
+Post-launch initial calculations:
+- Night order share: 16.89%
+- Day AOV from initial net-of-discount calculation: Rs. 563.57
+- Night AOV from initial net-of-discount calculation: Rs. 464.24
+- Day on-time delivery: 66.58%
+- Night on-time delivery: 80.31%
+- Initial order-count refund rate: Day 2.99%, Night 4.62%
+
+IMPORTANT:
+The official Q4 asks for average order value using GMV, not GMV minus
+discount. The official Q9 asks for refunded GMV as a percentage of GMV,
+not the percentage of orders refunded. Recalculate both using the exact
+official definitions before submission.
+
+COST INPUTS
+-----------
+From cost_sheet.json:
+- Gross margin on goods: 22%
+- Packaging cost per order: Rs. 7
+- Night store cost: Rs. 2,300 per night-enabled store per night
+- Net revenue definition supplied: 22% of (GMV - discount) + delivery fee
+
+From cost_rider_by_hour.csv:
+- 00:00-03:59: Rs. 58 per order
+- 04:00-05:59: Rs. 42 per order
+- 06:00-21:59: Rs. 34 per order
+- 22:00-23:59: Rs. 42 per order
+
+INITIAL CONTRIBUTION MARGIN ANALYSIS
+------------------------------------
+Initial post-launch day/night results:
+- Day CM per order: Rs. 97.17
+- Night CM per order: Rs. -21.52
+- Night orders: 29,343
+- Night store cost allocated: Rs. 2,060,800
+
+Store-night coverage check:
+- Night-enabled stores: 16
+- Inclusive dates checked: 28 September to 22 November 2026
+- Nights: 56
+- Expected store-nights: 896
+- Active store-nights: 896
+- Zero-order store-nights: 0
+- Total fixed store cost: Rs. 2,060,800
+
+Hour-band CM per order (initial):
+- 00:00-04:00: Rs. -21.52
+- 06:00-22:00: Rs. 97.98
+- 22:00-24:00: Rs. 90.02
+- 04:00-06:00: no delivered orders in the post-launch data
+
+City-wise night CM per order (initial):
+- Bengaluru: Rs. -1.77
+- Gurugram: Rs. -50.65
+- Hyderabad: Rs. -52.14
+- Mumbai: Rs. -9.41
+
+Initial interpretation:
+- Hyderabad has the most negative night CM per order.
+- Gurugram has the largest total night contribution loss.
+- These figures are provisional pending final accounting and city/store
+  consistency checks.
+
+ANALYSIS SCRIPTS CREATED
+------------------------
+- src/zippto/profile_raw.py
+- src/zippto/audit_raw.py
+- src/zippto/audit_details.py
+- src/zippto/validate_duplicates.py
+- src/zippto/clean_data.py
+- src/zippto/validate_cleaned.py
+- src/zippto/analyze_kpis.py
+- src/zippto/analyze_contribution.py
+- src/zippto/analyze_hourly_economics.py
+
+Generated analysis outputs:
+- data/processed/contribution_margin_summary.csv
+- data/processed/hourly_economics.csv
+- data/processed/city_hourly_economics.csv
+
+OFFICIAL 12 BUSINESS QUESTIONS - STATUS
+---------------------------------------
+1. Cleaned delivered orders, all 16 weeks:
+   Initial result: 316,981.
+2. Net GMV by city since launch (GMV minus refunds):
+   Recalculate and rank using linked refund rows.
+3. Night order share since launch:
+   Initial result: 16.89%.
+4. Night/day AOV using GMV:
+   Recalculate using GMV, not GMV minus discount.
+5. Night/day on-time percentage:
+   Initial result: Day 66.58%, Night 80.31%.
+6. Night/day contribution margin per order:
+   Initial result available; validate accounting treatment and fixed costs.
+7. City with most negative night CM per order:
+   Initial result: Hyderabad; validate final calculation.
+8. Night repeat rate:
+   Pending.
+9. Refund rate by refunded GMV as percentage of GMV:
+   Pending; previous order-count rates do not answer this question.
+10. Duplicate order rows removed:
+    Initial result: 3,702.
+11. Raw rows with timestamps stamped in UTC:
+    Initial result: 102,224.
+12. Experiment night orders per assigned user and percentage lift:
+    Pending.
+
+REMAINING COMPETITION DELIVERABLES
+----------------------------------
+M1 - Data quality report:
+- Document issue, affected rows, fix, and before/after counts.
+- Reconcile test-row and duplicate-removal counts.
+
+M2 - Unit economics:
+- Finalize contribution margin by hour band and city.
+- Verify city/store mapping and refund treatment.
+- Retain explicit store-night cost coverage evidence.
+
+M3 - 12 business questions:
+- Calculate all answers using official definitions.
+- Save the query or reproducible code behind every answer.
+- Produce a final answer table.
+
+M4 - Experiment readout:
+- Check randomization balance.
+- Calculate night orders per assigned user and lift.
+- Analyze conversion, frequency, AOV, contribution margin,
+  statistical significance, confidence intervals, and novelty effects.
+
+M5 - Dashboard:
+- Build an interactive Streamlit dashboard with city, hour-band,
+  Night Owl, and experiment views.
+
+M6 - CFO memo:
+- Prepare a one-page summary of findings, risks, and recommendations.
+
+M7 - AI judgment:
+- Document where AI assisted, how outputs were checked, and at least
+  one mistake found and corrected.
+
+PROJECT WORKING RULES
+---------------------
+- Do not upload raw/private datasets, credentials, or environment files.
+- Keep calculations reproducible and preserve the query/code used.
+- Clearly label assumptions and provisional figures.
+- Do not fabricate or backdate project activity or commits.
+- Update this log when meaningful work is actually completed.
+
+END OF CURRENT LOG
