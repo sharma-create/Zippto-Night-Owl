@@ -1,0 +1,18 @@
+{
+  "analysis_start": "2026-09-28",
+  "analysis_end": "2026-11-22",
+  "source_delivered_orders": 173726,
+  "public_aggregate_orders": 173726,
+  "public_aggregate_rows": 672,
+  "minimum_orders_per_group": 30,
+  "cities": [
+    "Bengaluru",
+    "Gurugram",
+    "Hyderabad",
+    "Mumbai"
+  ],
+  "gmv_reconciles": true,
+  "net_gmv_reconciles": true,
+  "sensitive_column_check": "passed",
+  "grain": "date x city x daypart"
+}
