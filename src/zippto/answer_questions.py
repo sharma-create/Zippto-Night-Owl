@@ -475,10 +475,7 @@ q10 = int(
 q11 = int(
     raw_orders["created_at"]
     .astype(str)
-    .str.contains(
-        r"(Z|[+-]\d{2}:\d{2})$",
-        regex=True
-    )
+    .str.endswith("Z")
     .sum()
 )
 

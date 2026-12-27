@@ -59,10 +59,23 @@ city_map = {
 }
 
 for df in [orders, customers, stores, riders]:
-    df["city"] = (
+    normalized_city = (
         df["city"].astype("string").str.strip().str.lower()
-        .map(city_map)
     )
+
+    unmapped_cities = normalized_city[
+        normalized_city.notna() & ~normalized_city.isin(city_map)
+    ].unique()
+
+    if len(unmapped_cities) > 0:
+        raise ValueError(
+            f"Unmapped city values found: {unmapped_cities.tolist()}"
+        )
+
+    if normalized_city.isna().any():
+        raise ValueError("Missing city values found.")
+
+    df["city"] = normalized_city.map(city_map)
 
 # 3. Identify duplicates after timezone normalization
 duplicate_mask = orders.duplicated(
@@ -81,10 +94,6 @@ business_fields = [
 ]
 
 for column in business_fields:
-    if column in ["gmv", "discount", "delivery_fee",
-                  "promised_minutes", "delivered_minutes"]:
-        continue
-
     if (orders.groupby("order_id")[column]
             .nunique(dropna=False).gt(1).any()):
         raise ValueError(
@@ -92,9 +101,8 @@ for column in business_fields:
         )
 
 if (orders.groupby("order_id")["created_at_ist"]
-        .nunique().gt(1).any()):
+        .nunique(dropna=False).gt(1).any()):
     raise ValueError("Conflicting duplicate timestamps.")
-
 # Keep one copy of each transaction
 orders = orders.loc[~duplicate_mask].copy()
 

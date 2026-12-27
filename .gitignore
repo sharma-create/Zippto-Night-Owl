@@ -4,6 +4,12 @@ __pycache__/
 .venv/
 venv/
 .env
+.env.*
+!.env.example
+
+# IDE and editor settings
+.vscode/
+.idea/
 
 # Jupyter
 .ipynb_checkpoints/
@@ -20,3 +26,6 @@ data/processed/*
 *.log
 .DS_Store
 Thumbs.db
+
+# Local agent/editor tooling
+.github/modernize/

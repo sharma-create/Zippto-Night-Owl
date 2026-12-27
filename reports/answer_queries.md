@@ -1,7 +1,8 @@
 # Zippto Night Owl – Business Questions and Query Documentation
 
 **Project:** Zippto Night Owl Analytics  
-**Analysis period:** 16 weeks  
+**Source dataset period:** 3 August 2026 – 22 November 2026
+**Post-launch analysis period:** 28 September 2026 – 22 November 2026
 **Night launch date:** 28 September 2026  
 **Timezone:** IST  
 **Data source:** Cleaned Zippto dataset
@@ -12,6 +13,7 @@
 
 - Night orders: Orders placed between 00:00 and 03:59 IST.
 - Post-launch orders: Orders placed on or after 28 September 2026, 00:00 IST.
+- Day orders: Orders placed between 04:00 and 23:59 IST for Day-versus-Night comparisons.
 - Cleaned orders: Delivered orders after removing duplicate and test orders, normalizing city names, and converting timestamps to IST.
 - Net GMV: Delivered GMV minus refunded GMV.
 - AOV: Average GMV per delivered order.
@@ -124,7 +126,7 @@ q5 = post.groupby("is_night")["is_on_time"].mean() * 100
 |---|---:|
 | Day | 66.58% |
 | Night | 80.31% |
-
+**Note:** For this comparison, Day includes all non-night orders placed between 04:00 and 23:59 IST.
 ---
 
 ## Q6. What is contribution margin per night and day order?
@@ -182,7 +184,7 @@ contribution_margin = (
 
 **Calculation:**
 
-Group night orders by city, calculate total contribution margin, and divide by night orders.
+Group night orders by city, include allocated night store costs, calculate total contribution margin, and divide by delivered night orders.
 
 ```python
 night_city = (
@@ -192,6 +194,18 @@ night_city = (
         orders=("order_id", "count"),
         total_cm=("cm", "sum")
     )
+)
+
+zero_city_cost = (
+    zero_order_nights.groupby("city")["store_cost"].sum()
+)
+
+night_city["zero_order_store_cost"] = (
+    zero_city_cost.reindex(night_city.index).fillna(0)
+)
+
+night_city["total_cm"] -= (
+    night_city["zero_order_store_cost"]
 )
 
 night_city["cm_per_order"] = (
@@ -211,7 +225,6 @@ q7 = night_city["cm_per_order"].idxmin()
 | Mumbai | -12.34 |
 
 **Answer:** Hyderabad.
-
 ---
 
 ## Q8. What is the night repeat rate?
@@ -297,21 +310,18 @@ q10 = int(
 
 **Calculation:**
 
-Identify timestamps with an explicit UTC marker or timezone offset.
+Identify raw timestamps carrying the explicit UTC Z marker. The raw-data audit identified 102,224 such legacy POS timestamp rows.
 
 ```python
 q11 = int(
     raw_orders["created_at"]
     .astype(str)
-    .str.contains(
-        r"(?:Z|[+-]\d{2}:\d{2})$",
-        regex=True
-    )
+    .str.endswith("Z")
     .sum()
 )
 ```
 
-**Result:** 102,224 rows.
+**Result:** 102,224 UTC-marked timestamp rows.
 
 ---
 
@@ -335,6 +345,14 @@ experiment_summary["orders_per_user"] = (
     experiment_summary["night_orders"]
     / experiment_summary["assigned_users"]
 )
+
+free_rate = experiment_summary.loc[
+    "free_delivery", "orders_per_user"
+]
+
+control_rate = experiment_summary.loc[
+    "control", "orders_per_user"
+]
 
 lift = (
     (free_rate - control_rate)
@@ -367,4 +385,4 @@ lift = (
 7. Night refund rate is higher than day refund rate.
 8. The free-delivery group shows an observed 14.85% increase in night orders per assigned user.
 
-**Status:** Preliminary analytical results. Refund accounting treatment and experiment statistical testing require further validation.
+**Status:** The 12 business questions have been answered using the cleaned dataset. Experiment significance, confidence intervals and weekly treatment effects are documented separately in the experiment analysis. Refund accounting remains a provisional assumption pending confirmation of the source accounting treatment.
